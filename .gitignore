@@ -1,6 +1,12 @@
 # Maven build output
 /java-project/target/
 
+# SQLite database and temporary files
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
 # Compiled class file
 *.class
 
