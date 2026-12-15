@@ -4,15 +4,14 @@ import org.sqlite.SQLiteConfig;
 
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
+import static com.config.ProjectPaths.DATABASE_PATH;
+
 public final class DatabaseManager
 {
-    private static final Path DATABASE_PATH = Path.of("database", "countries.db");
-
     private DatabaseManager()
     {
     }
