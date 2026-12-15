@@ -17,6 +17,14 @@ public final class DatabaseManager
     {
     }
 
+    public static void initialize() throws IOException, SQLException
+    {
+        try (var connection = getConnection())
+        {
+            createTables(connection);
+        }
+    }
+
     public static void createDatabaseDirectory() throws IOException
     {
         Files.createDirectories(DATABASE_PATH.getParent());
