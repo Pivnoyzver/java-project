@@ -33,6 +33,18 @@ public final class Statistics
             LIMIT 1
             """;
 
+    private static final String COUNTRIES_BY_INTERNET_USAGE = """
+            WITH country_usage AS (
+                SELECT name, 100.0 * internet_users / population AS percentage
+                FROM countries
+                WHERE population > 0
+            )
+            SELECT name, percentage
+            FROM country_usage
+            WHERE percentage BETWEEN 75 AND 85
+            ORDER BY percentage DESC, name
+            """;
+
     private Statistics()
     {
     }
@@ -76,5 +88,24 @@ public final class Statistics
 
             return new Country(name, subregion, users, population);
         }
+    }
+
+    public static Map<String, Double> getCountriesByInternetUsage() throws IOException, SQLException
+    {
+        var percentages = new LinkedHashMap<String, Double>();
+
+        try (var connection = DatabaseManager.getConnection();
+             var statement = connection.createStatement();
+             var result = statement.executeQuery(COUNTRIES_BY_INTERNET_USAGE))
+        {
+            while (result.next())
+            {
+                var name = result.getString("name");
+                var percentage = result.getDouble("percentage");
+                percentages.put(name, percentage);
+            }
+        }
+
+        return percentages;
     }
 }
