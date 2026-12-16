@@ -1,5 +1,6 @@
 package com.database;
 
+import com.data.Country;
 import com.data.Region;
 import com.data.Subregion;
 
@@ -19,6 +20,17 @@ public final class Statistics
             WHERE c.population > 0
             GROUP BY s.id, s.name, r.name
             ORDER BY percentage DESC, s.name, r.name
+            """;
+
+    private static final String FEWEST_USERS_IN_EASTERN_EUROPE = """
+            SELECT c.name AS country, c.internet_users, c.population,
+                   s.name AS subregion, r.name AS region
+            FROM countries c
+            JOIN subregions s ON s.id = c.subregion_id
+            JOIN regions r ON r.id = s.region_id
+            WHERE s.name = 'Eastern Europe' AND r.name = 'Europe'
+            ORDER BY c.internet_users ASC, c.name
+            LIMIT 1
             """;
 
     private Statistics()
@@ -44,5 +56,25 @@ public final class Statistics
         }
 
         return percentages;
+    }
+
+    public static Country getCountryWithFewestUsersInEasternEurope() throws IOException, SQLException
+    {
+        try (var connection = DatabaseManager.getConnection();
+             var statement = connection.createStatement();
+             var result = statement.executeQuery(FEWEST_USERS_IN_EASTERN_EUROPE))
+        {
+            if (!result.next()) return null;
+
+            var region = new Region(result.getString("region"));
+            var subregion = new Subregion(result.getString("subregion"), region);
+            var name = result.getString("country");
+            var users = result.getLong("internet_users");
+            Long population = result.getLong("population");
+            
+            if (result.wasNull())  population = null;
+
+            return new Country(name, subregion, users, population);
+        }
     }
 }
