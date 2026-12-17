@@ -1,6 +1,9 @@
 # Maven build output
 /java-project/target/
 
+# Generated charts
+/charts/
+
 # SQLite database and temporary files
 *.db
 *.db-journal
