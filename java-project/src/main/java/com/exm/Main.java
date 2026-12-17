@@ -1,5 +1,6 @@
 package com.exm;
 
+import com.chart.ChartBuilder;
 import com.config.ProjectPaths;
 import com.database.CountrySaver;
 import com.database.DatabaseManager;
@@ -40,6 +41,7 @@ public class Main
         }
 
         System.out.println("Записи с неизвестным или нулевым населением исключены.");
+        ChartBuilder.saveSubregionChart(percentages);
     }
 
     private static void printEasternEuropeMinimum() throws IOException, SQLException
