@@ -71,6 +71,10 @@ public final class DatabaseManager
                         FOREIGN KEY (subregion_id) REFERENCES subregions(id)
                     )
                     """);
+
+            statement.executeUpdate("DELETE FROM countries");
+            statement.executeUpdate("DELETE FROM subregions");
+            statement.executeUpdate("DELETE FROM regions");
         }
     }
 }

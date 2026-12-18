@@ -13,26 +13,20 @@ public final class CountrySaver
 {
     private static final String INSERT_REGION = """
             INSERT INTO regions (name) VALUES (?)
-            ON CONFLICT (name) DO NOTHING
             """;
 
     private static final String INSERT_SUBREGION = """
             INSERT INTO subregions (name, region_id)
             VALUES (?, (SELECT id FROM regions WHERE name = ?))
-            ON CONFLICT (region_id, name) DO NOTHING
             """;
 
-    private static final String SAVE_COUNTRY = """
+    private static final String INSERT_COUNTRY = """
             INSERT INTO countries (name, internet_users, population, subregion_id)
             VALUES (?, ?, ?, (
                 SELECT s.id FROM subregions s
                 JOIN regions r ON r.id = s.region_id
                 WHERE s.name = ? AND r.name = ?
             ))
-            ON CONFLICT (name) DO UPDATE SET
-                internet_users = excluded.internet_users,
-                population = excluded.population,
-                subregion_id = excluded.subregion_id
             """;
 
     private CountrySaver()
@@ -47,7 +41,7 @@ public final class CountrySaver
         try (var connection = DatabaseManager.getConnection();
              var regionStatement = connection.prepareStatement(INSERT_REGION);
              var subregionStatement = connection.prepareStatement(INSERT_SUBREGION);
-             var countryStatement = connection.prepareStatement(SAVE_COUNTRY))
+             var countryStatement = connection.prepareStatement(INSERT_COUNTRY))
         {
             connection.setAutoCommit(false);
             try
